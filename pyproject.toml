@@ -1,0 +1,159 @@
+# free signals: https://194-242-56-10.sslip.io/m/gh
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "kiwoom-client"
+version = "0.7.1"
+description = "키움증권 REST API 파이썬 클라이언트 — 엔드포인트 182개·실시간 WebSocket·sync/async·AI 에이전트용 MCP 서버, OCX 없이 macOS·Linux 에서도 (비공식) | Unofficial Python client for the Kiwoom Securities REST API with a built-in MCP server — no OCX, runs on macOS and Linux"
+readme = "README.md"
+# Our code is MIT; the bundled TR catalog is derived from Kiwoom's Apache-2.0 spec
+# (src/kiwoom_client/spec/LICENSE, NOTICE).
+license = "MIT AND Apache-2.0"
+# 루트 LICENSE(MIT)는 이 레포 코드, spec/ 의 둘은 TR 카탈로그 원천(키움 공식 명세, Apache-2.0)의 고지다.
+license-files = ["LICENSE", "src/kiwoom_client/spec/LICENSE", "src/kiwoom_client/spec/NOTICE"]
+requires-python = ">=3.10"
+keywords = [
+    "kiwoom", "키움증권", "키움", "kiwoom-securities", "openapi",
+    "stock", "trading", "자동매매", "퀀트", "quant", "algorithmic-trading",
+    "rest-api", "websocket", "kospi", "kosdaq", "korea-finance", "investment",
+    "asyncio", "async", "pandas", "주식", "증권", "자동주문",
+    "mcp", "model-context-protocol", "ai-agents", "claude-code", "cursor",
+    "mcp-server", "llm", "kiwoom-rest-api", "kiwoom-api", "키움 REST API", "krx", "trading-bot",
+    "openapi-plus", "macos", "linux",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Office/Business :: Financial :: Investment",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+authors = [
+    {name = "Younghwan Chae", email = "chyohw97@gmail.com"},
+]
+dependencies = [
+    "httpx>=0.27.0",
+    "websockets>=13.0",
+]
+
+[project.optional-dependencies]
+pandas = [
+    "pandas>=2.0",
+]
+mcp = [
+    "mcp>=2.0,<3",
+]
+# KiwoomAPI.from_keychain() — read keys stored by Kiwoom's official `kiwoomcli setup`.
+keychain = [
+    "keyring>=23",
+    "platformdirs>=3",
+]
+docs = [
+    "mkdocs>=1.6,<2",
+    "mkdocs-material>=9.5",
+    "mkdocs-static-i18n>=1.2",
+    "mkdocs-awesome-nav>=3.0",
+]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.24.0",
+    "pytest-httpx>=0.34.0",
+    "pytest-cov>=5.0",
+    "pandas>=2.0",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    # tests/test_openapi.py — docs/openapi.json 을 OpenAPI 3.1 스키마로 검증
+    "openapi-spec-validator>=0.7",
+]
+
+[project.scripts]
+kiwoom = "kiwoom_client.cli:main"
+kiwoom-client-mcp = "kiwoom_client.mcp.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/younghwan91/kiwoom-client"
+Repository = "https://github.com/younghwan91/kiwoom-client"
+Documentation = "https://younghwan91.github.io/kiwoom-client/"
+Issues = "https://github.com/younghwan91/kiwoom-client/issues"
+Changelog = "https://github.com/younghwan91/kiwoom-client/blob/main/CHANGELOG.md"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/kiwoom_client"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+# 오타 난 마커(@pytest.mark.paramtrize 등)가 조용히 무시되지 않고 수집 오류가 되게.
+# 지금 tests/ 가 쓰는 마커는 pytest 내장(parametrize·usefixtures)뿐이라 새로 등록할 것이 없다.
+addopts = ["--strict-markers"]
+# xfail 로 표시한 테스트가 통과하면 실패로 본다 — 고쳐진 버그의 xfail 표시가 남지 않게.
+xfail_strict = true
+
+[tool.coverage.run]
+source = ["kiwoom_client"]
+branch = true
+
+[tool.coverage.report]
+# 수치는 CI 요약(GITHUB_STEP_SUMMARY)에만 낸다 — 아직 하한(fail_under)은 걸지 않는다.
+show_missing = true
+skip_empty = true
+exclude_also = [
+    "if TYPE_CHECKING:",
+    "if __name__ == .__main__.:",
+    "^\\s*\\.\\.\\.$",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+# Pinned explicitly so a contributor's global ruff config can't change CI.
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF", "PLW1514"]
+# PLW1514(unspecified-encoding): Windows 기본 인코딩은 cp1252/cp949 라 encoding= 없는 open()/read_text()
+# 는 한글 파일에서 UnicodeDecodeError 를 낸다. 아직 preview 규칙이라 preview 를 켜되
+# explicit-preview-rules 로 이름을 적은 preview 규칙만 켠다.
+preview = true
+explicit-preview-rules = true
+
+[tool.ruff.lint.per-file-ignores]
+# 테스트는 픽스처 이름·중첩 with 관례를 따른다.
+"tests/*" = ["SIM117"]
+# 실계좌 스모크 스크립트: 전 엔드포인트 호출 표라 줄바꿈이 오히려 읽기 나쁘다.
+"tests/integration_api_smoke.py" = ["E501", "SIM117"]
+
+[tool.mypy]
+# numpy 2.3+ 스텁(.pyi)이 PEP 695 `type` 문을 써서 3.12 미만으로 두면 mypy 가 구문 오류로 죽는다.
+# 최소 지원 버전 문법은 ruff target-version 이 지킨다.
+python_version = "3.12"
+files = ["src/kiwoom_client"]
+ignore_missing_imports = true
+warn_unused_ignores = true
+# 단계적으로 엄격하게 — 지금 통과하는 것만 켠다. 다음 후보: warn_return_any(응답 JSON 의 Any 를
+# 좁히는 cast 가 auth·base 에 필요), no_implicit_reexport, warn_unreachable(websocket 재연결 루프 오탐).
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+disallow_untyped_calls = true
+disallow_any_generics = true
+check_untyped_defs = true
+strict_equality = true
+warn_redundant_casts = true
+extra_checks = true
+
+[[tool.mypy.overrides]]
+# 생성 스텁의 _Typed<모듈>(TypedKiwoomAPI 용)은 같은 메서드를 응답 TypedDict 반환으로 좁힌다.
+# TypedDict 는 dict[str, Any] 의 하위 타입이 아니라서 mypy 가 override 로 보지만, 런타임 값은 같은
+# dict 이고 이 좁힘이 목적이다. 설치된 패키지의 스텁 오류는 사용자 mypy 에 나오지 않는다.
+module = ["kiwoom_client.domestic.*", "kiwoom_client.overseas.*"]
+disable_error_code = ["override"]

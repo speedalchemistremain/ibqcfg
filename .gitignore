@@ -1,0 +1,28 @@
+# 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+.env
+# .env.local · .env.prod 같은 실키 사본도 올리지 않는다 (예시 파일만 예외)
+.env.*
+!.env.example
+.pytest_cache/
+*.egg
+.omc/
+uv.lock
+.mypy_cache/
+.ruff_cache/
+*.so
+
+# 통합 스모크 테스트 산출물 (계좌성 데이터 포함 가능)
+tests/integration_report.json
+
+# mkdocs build 출력
+site/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
